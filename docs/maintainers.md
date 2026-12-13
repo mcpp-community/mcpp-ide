@@ -46,7 +46,7 @@ what it never decides.
   approval of either satisfies it, so a pull request that touches only that directory is approved by
   its maintainer.
 - Write access to the repository, to branch and open pull requests inside it.
-- A row in the README table.
+- A row in the README table while active (see [Status](#status)).
 
 The package owner keeps the backend and the other plugins' directories, `.github/` (workflows and
 rulesets), `CHANGELOG.md`, the release tags and the `release/*` branches, so a release is cut by the
@@ -62,11 +62,24 @@ technical development and ecosystem building, and a maintenance plan that covers
 recommendation from an existing maintainer supports it. The author of a plugin accepted into this
 repository becomes its maintainer.
 
-An acceptance is one pull request that adds the README row and the CODEOWNERS row
+An acceptance is one pull request that adds the README row, the row of the table below and the CODEOWNERS row
 ([branch protection](branch-protection.md#who-reviews)); the package owner then grants write access.
 
-## Stepping down
+## Status
 
-A maintainer who can no longer look after the plugin says so in an issue. The CODEOWNERS row and the
-README row are removed in one pull request, and write access is withdrawn. A maintainer who has been
-absent from reviews and issues for long is asked first.
+A maintainer is **active** when, in the last six months, a pull request of theirs to the plugin was
+merged, or they reviewed one, or they triaged one of its issues. Otherwise the maintainer is
+**inactive**. There is no step to take to become inactive, and none to return: the first activity
+makes the status active again.
+
+- The README table lists the active maintainers, and the package owner's row.
+- The table below lists every maintainer with the status, so an inactive one stays on record.
+- The status is read once for each series, when its release is prepared, and the table is updated in
+  the pull request that changes it.
+- An inactive maintainer's CODEOWNERS row stays. One approval of either owner satisfies it, so a pull
+  request to the plugin is never waiting for an inactive maintainer.
+
+| Maintainer | Plugin | Status |
+|---|---|---|
+| [@Sunrisepeak](https://github.com/Sunrisepeak) | the backend and every plugin | active |
+| [@helantianshen](https://github.com/helantianshen) | [`mcpp-clion`](../mide-plugins/clion/README.md) | active |
