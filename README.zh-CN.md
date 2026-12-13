@@ -104,17 +104,11 @@ nvim --headless --clean -l mide-plugins/nvim/tests/smoke.lua # Neovim
 面向人与 Agent 的完整流程见[贡献 skill](.agents/skills/mcpp-ide-contributing/SKILL.md)。问题与讨论请到
 [论坛](https://forum.d2learn.org/category/20)。
 
-项目主要由 [@Sunrisepeak](https://github.com/Sunrisepeak) 维护，其维护与成长需要更多的贡献者和维护者。
-如果你对某个编辑器感兴趣，可以从简单的开始：使用它的插件、报告问题、修复缺陷，再到维护它。
-评审按 [CODEOWNERS](.github/CODEOWNERS) 分派，`main` 的规则见[分支保护](docs/branch-protection.md)。
-
-## 维护者
-
 | 维护者 | 主要维护的组件 |
 |---|---|
 | [@Sunrisepeak](https://github.com/Sunrisepeak) | 项目主维护者：后端与所有插件 |
 | [@helantianshen](https://github.com/helantianshen) | [`mcpp-clion`](mide-plugins/clion/README.md) |
-| [申请成为维护者](https://github.com/mcpp-community/mcpp-ide/issues/new?template=maintainer-application.yml) | [角色职责与申请方式](docs/maintainers.md) |
+| [申请成为维护者](https://github.com/mcpp-community/mcpp-ide/issues/new?template=maintainer-application.yml) | [角色职责、成长路线与申请方式](docs/maintainers.md) |
 
 ## 许可证
 

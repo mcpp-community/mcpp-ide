@@ -109,19 +109,11 @@ triage (core or plugin, fix or workaround), versions and code. The procedure for
 is in the [contributing skill](.agents/skills/mcpp-ide-contributing/SKILL.md). Questions go to the
 [forum](https://forum.d2learn.org/category/20).
 
-The project is maintained mainly by [@Sunrisepeak](https://github.com/Sunrisepeak); its upkeep and
-growth need more contributors and maintainers. If an editor interests you, start from the simple:
-use its plugin, report issues, fix bugs, then maintain it. Review follows
-[CODEOWNERS](.github/CODEOWNERS), and the rules of `main` are in
-[branch protection](docs/branch-protection.md).
-
-## Maintainers
-
 | maintainer | components primarily maintained |
 |---|---|
 | [@Sunrisepeak](https://github.com/Sunrisepeak) | primary maintainer of the project: the backend and every plugin |
 | [@helantianshen](https://github.com/helantianshen) | [`mcpp-clion`](mide-plugins/clion/README.md) |
-| [apply to become a maintainer](https://github.com/mcpp-community/mcpp-ide/issues/new?template=maintainer-application.yml) | [what the role is, and how to apply](docs/maintainers.md) |
+| [apply to become a maintainer](https://github.com/mcpp-community/mcpp-ide/issues/new?template=maintainer-application.yml) | [the role, the path to it, and how to apply](docs/maintainers.md) |
 
 ## License
 
