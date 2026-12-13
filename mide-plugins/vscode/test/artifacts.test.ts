@@ -686,8 +686,13 @@ test("a release verifies separate Open VSX and JetBrains uploads", () => {
   assert.match(workflow, /gh release download "\$GITHUB_REF_NAME" -p 'mcpp-vscode-\*\.vsix' -p SHA256SUMS/);
   assert.match(workflow, /jetbrains:\s*\n\s+needs: \[plan, release\]\s*\n\s+if: contains\(needs\.plan\.outputs\.components, 'clion'\)/);
   assert.match(workflow, /uses: \.\/\.github\/workflows\/publish-jetbrains\.yml/);
-  assert.match(workflow, /JETBRAINS_TOKEN: \$\{\{ secrets\.JETBRAINS_TOKEN \}\}/);
+  // The registry tokens are secrets of the release environment, which the publishing jobs name; the caller
+  // passes none (docs/branch-protection.md).
+  assert.match(workflow, /openvsx:[\s\S]*?environment: release/);
+  assert.doesNotMatch(workflow, /secrets\.JETBRAINS_TOKEN/);
   const jetbrains = readFileSync(path.join(workflows, "publish-jetbrains.yml"), "utf8");
+  assert.match(jetbrains, /environment: release/);
+  assert.match(jetbrains, /JETBRAINS_TOKEN: \$\{\{ secrets\.JETBRAINS_TOKEN \}\}/);
   assert.match(jetbrains, /gh release download "\$TAG" -p "mcpp-clion-\$VERSION\.zip" -p SHA256SUMS/);
   assert.match(jetbrains, /sha256sum -c --ignore-missing SHA256SUMS/);
   assert.match(jetbrains, /--xml-id io\.github\.mcpp-community\.mcpp-clion/);
