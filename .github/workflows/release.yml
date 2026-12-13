@@ -98,6 +98,9 @@ jobs:
     needs: [plan, release]
     if: contains(needs.plan.outputs.components, 'vscode')
     runs-on: ubuntu-24.04
+    # The registry tokens are secrets of this environment alone: a job that names it waits for the package
+    # owner's approval, and only a release tag or main can name it (docs/branch-protection.md).
+    environment: release
     env:
       VERSION: ${{ needs.plan.outputs.version }}
     steps:
@@ -120,7 +123,7 @@ jobs:
           if [ -z "${OPENVSX_TOKEN:-}" ]; then
             echo "OPENVSX_TOKEN is not set: Open VSX is a required destination of a release."
             echo "Create a token with the publish scope at open-vsx.org (Settings, Access Tokens) and add it"
-            echo "as the OPENVSX_TOKEN secret of this repository (Settings, Secrets and variables, Actions)."
+            echo "as the OPENVSX_TOKEN secret of the release environment (Settings, Environments, release)."
             exit 1
           fi
           (cd mide-plugins/vscode && npm ci --ignore-scripts)
@@ -133,5 +136,3 @@ jobs:
     uses: ./.github/workflows/publish-jetbrains.yml
     with:
       tag: ${{ github.ref_name }}
-    secrets:
-      JETBRAINS_TOKEN: ${{ secrets.JETBRAINS_TOKEN }}

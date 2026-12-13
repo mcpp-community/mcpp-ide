@@ -53,6 +53,36 @@ tokens, so the tags and the `release/*` branches are the package owner's alone:
 A plugin's maintainer who should cut that plugin's patch release is added to the bypass list of
 `release-tags-protect` for its own pattern, in a pull request that changes the file.
 
+## The registry tokens
+
+`OPENVSX_TOKEN` and `JETBRAINS_TOKEN` are secrets of the `release` environment, not of the repository,
+so no workflow reads them without naming that environment. The environment holds:
+
+- one required reviewer, the package owner: the publishing jobs (`openvsx`, and `publish` of
+  [publish-jetbrains.yml](../.github/workflows/publish-jetbrains.yml)) wait in the run until the owner
+  approves it;
+- deployment refs the owner chose: the tags `v*`, `vscode-v*`, `clion-v*`, `nvim-v*` and `zed-v*`, and
+  `main`, for a manual publish. A workflow on any other branch of the repository cannot name it.
+
+A change to either workflow is in `.github/`, which is the package owner's, so a maintainer's pull
+request cannot reach the tokens through a workflow change. The environment is settings of the
+repository, not a file; to rebuild it:
+
+```sh
+repo=mcpp-community/mcpp-ide
+echo '{"prevent_self_review":false,"reviewers":[{"type":"User","id":38786181}],
+  "deployment_branch_policy":{"protected_branches":false,"custom_branch_policies":true}}' |
+  gh api repos/$repo/environments/release --method PUT --input -
+for t in v vscode-v clion-v nvim-v zed-v; do
+  echo "{\"name\":\"$t*\",\"type\":\"tag\"}" |
+    gh api repos/$repo/environments/release/deployment-branch-policies --method POST --input -
+done
+echo '{"name":"main","type":"branch"}' |
+  gh api repos/$repo/environments/release/deployment-branch-policies --method POST --input -
+gh secret set OPENVSX_TOKEN --env release
+gh secret set JETBRAINS_TOKEN --env release
+```
+
 ## Bypass
 
 [@Sunrisepeak](https://github.com/Sunrisepeak) may merge a pull request without the approval and the

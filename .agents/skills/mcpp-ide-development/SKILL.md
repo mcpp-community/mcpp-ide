@@ -72,6 +72,7 @@ The rules are in AGENTS.md §4 and [release-plan.sh](../../../.github/scripts/re
 4. Tag the merge commit and push the tag. `release.yml` runs CI, publishes the GitHub release with
    `SHA256SUMS`, then submits the same VSIX to Open VSX and the same ZIP to JetBrains Marketplace.
    The Visual Studio Marketplace upload is manual. The secrets are `OPENVSX_TOKEN` and
-   `JETBRAINS_TOKEN`; Marketplace availability follows JetBrains review.
+   `JETBRAINS_TOKEN`, held by the `release` environment; each publishing job waits for the package
+   owner's approval in the run. Marketplace availability follows JetBrains review.
 5. Watch the run until every job passes, then check that the release assets install
    (`mcpp-ide self-check` on a project).

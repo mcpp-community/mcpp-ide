@@ -11,9 +11,6 @@ on:
       tag:
         type: string
         required: true
-    secrets:
-      JETBRAINS_TOKEN:
-        required: true
 
 permissions:
   contents: read
@@ -26,6 +23,9 @@ jobs:
   publish:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
+    # JETBRAINS_TOKEN is a secret of this environment, not of the repository, so a caller cannot pass it
+    # and this job waits for the package owner's approval (docs/branch-protection.md).
+    environment: release
     env:
       TAG: ${{ inputs.tag }}
     steps:
