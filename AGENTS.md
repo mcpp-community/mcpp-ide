@@ -16,6 +16,7 @@ gives the rules in their shortest form and links to the full statement, which ho
 | [.agents/skills/](.agents/skills) | procedures: [contributing](.agents/skills/mcpp-ide-contributing/SKILL.md) (issues, pull requests, agents), [development](.agents/skills/mcpp-ide-development/SKILL.md) (environment, tests, release) |
 | [agents/](agents/README.md) | for agents that *use* mcpp-ide: the [mcpp-ide skill](agents/skills/mcpp-ide/SKILL.md) |
 | `mide-plugins/<editor>/README.md` | one plugin: installing it, its settings, what it maps onto |
+| [docs/maintainers.md](docs/maintainers.md), [docs/branch-protection.md](docs/branch-protection.md) | who maintains which plugin; review (`.github/CODEOWNERS`), the rulesets of `main`, the release tags and `release/*` (`.github/rulesets/`) |
 | [CHANGELOG.md](CHANGELOG.md) | by series; release.yml publishes it as the release notes |
 
 ## 2. Who owns what
@@ -91,7 +92,9 @@ nvim --headless --clean -l mide-plugins/nvim/tests/smoke.lua # Neovim plugin
 
 - Follow the [contributing skill](.agents/skills/mcpp-ide-contributing/SKILL.md): an issue from a
   template, a branch `<type>/<subject>` from `main`, a pull request, passing `ci`, review, a squash
-  merge. Nothing is pushed directly to `main`; an agent asks before any outward action.
+  merge. Nothing is pushed directly to `main`; an agent asks before any outward action. Review follows
+  `.github/CODEOWNERS`: a plugin's maintainer approves changes to its directory, and `.github/`, the
+  rulesets and `CHANGELOG.md` stay the package owner's.
 - Commits and pull requests are English and declarative, `<type>(<component>): <sentence>` or
   `X.Y.Z: <sentence>`, with no attribution trailer. Documentation follows mcpp's
   [docs style](https://github.com/mcpp-community/mcpp/blob/main/.agents/skills/mcpp-docs-style/SKILL.md),

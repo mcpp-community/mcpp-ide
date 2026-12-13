@@ -1,0 +1,29 @@
+{
+  "name": "release-tags-protect",
+  "target": "tag",
+  "enforcement": "active",
+  "conditions": {
+    "ref_name": {
+      "include": [
+        "refs/tags/v*",
+        "refs/tags/vscode-v*",
+        "refs/tags/clion-v*",
+        "refs/tags/nvim-v*",
+        "refs/tags/zed-v*"
+      ],
+      "exclude": []
+    }
+  },
+  "bypass_actors": [
+    {
+      "actor_id": 38786181,
+      "actor_type": "User",
+      "bypass_mode": "always"
+    }
+  ],
+  "rules": [
+    { "type": "creation" },
+    { "type": "update" },
+    { "type": "deletion" }
+  ]
+}

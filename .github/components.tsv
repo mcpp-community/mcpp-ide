@@ -25,8 +25,11 @@ docs	docs/*
 docs	agents/*
 docs	*.md
 docs	LICENSE
-# The forms of issues and pull requests are read by people too, although they live under .github/.
+# The forms of issues and pull requests, the owners of paths and the rulesets are read by people too,
+# although they live under .github/.
 docs	.github/ISSUE_TEMPLATE/*
 docs	.github/pull_request_template.md
+docs	.github/CODEOWNERS
+docs	.github/rulesets/*
 # The workflows, the scripts and the pins every job runs with.
 all	.github/*

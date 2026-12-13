@@ -1,0 +1,12 @@
+# Default owner: every path needs the package owner's review.
+*                               @Sunrisepeak
+
+# The workflows, the rulesets and this file decide what runs with the release tokens and who may
+# change main; they stay the package owner's whatever a plugin row says.
+/.github/                       @Sunrisepeak
+/CHANGELOG.md                   @Sunrisepeak
+
+# Per-plugin rows: a plugin's maintainer owns its directory together with the package owner. The last
+# matching row wins, so these stay below the rows above and name both owners. A new maintainer takes
+# a plugin by editing one line; the entry counts once that person has write access.
+/mide-plugins/clion/            @Sunrisepeak @helantianshen

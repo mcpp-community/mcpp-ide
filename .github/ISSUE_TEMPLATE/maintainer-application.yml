@@ -1,0 +1,55 @@
+name: Plugin maintainer application
+description: Apply to become the maintainer of one editor plugin of mcpp-ide
+labels: ["maintainer-application"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for wanting to take a plugin's maintainership. One application covers one plugin.
+
+        A maintainer knows the plugin and its editor deeply, reviews its pull requests, and leads its
+        popularization: technical articles, videos, tutorials. Development plus outreach is the core of
+        the role, and the application states contributions in both categories. What a maintainer does
+        and knows:
+        [docs/maintainers.md](https://github.com/mcpp-community/mcpp-ide/blob/main/docs/maintainers.md).
+  - type: dropdown
+    id: plugin
+    attributes:
+      label: The plugin you apply for
+      description: One plugin per application. For another, open another issue.
+      options: [mcpp-vscode, mcpp-clion, mcpp-nvim, mcpp-zed]
+    validations:
+      required: true
+  - type: textarea
+    id: familiarity
+    attributes:
+      label: Your familiarity with the plugin and its editor
+      description: What you build with it, the editor and its API you work with, how long you have used it.
+    validations:
+      required: true
+  - type: textarea
+    id: technical-contributions
+    attributes:
+      label: Technical contributions to the plugin
+      description: Required. Pull requests or commits: fixes, features, tests, documentation. Link them.
+    validations:
+      required: true
+  - type: textarea
+    id: outreach-contributions
+    attributes:
+      label: Ecosystem-building and technical outreach contributions
+      description: Required. Technical articles, videos, blogs, tutorials, and real projects built with the plugin. Preferably public, and linked.
+    validations:
+      required: true
+  - type: textarea
+    id: maintenance-plan
+    attributes:
+      label: Maintenance plan
+      description: Required, and both sides of the role: the daily technical upkeep you commit to (triage, fixes, tests, review) and the popularization you plan to keep doing.
+    validations:
+      required: true
+  - type: textarea
+    id: referrer
+    attributes:
+      label: Referrer (optional)
+      description: An existing maintainer who supports this application, if one knows your work.
