@@ -4,6 +4,11 @@ The changelog is kept by series (`X.Y`); each section lists its components' rele
 
 ## 1.6
 
+### mcpp-clion 1.6.1
+
+- **CLion** (#23). The Run console renders ANSI colours in build messages instead of displaying
+  the escape sequences.
+
 ### 1.6.0
 
 Every component is 1.6.0: the backend, mcpp-vscode, mcpp-clion and mcpp-nvim (from 1.5.0). These

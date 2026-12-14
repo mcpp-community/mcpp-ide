@@ -301,7 +301,7 @@ class LaunchingProcessHandler(private val c: McppRunConfiguration) : ProcessHand
         val session = McppSession.get(c.project)
         val started = System.nanoTime()
         val params = launchParams(c).apply { addProperty("kind", "launch"); addProperty("color", true) }
-        val followed = FollowedJob(session, params, { text -> decoder.escapeText(text.replace("\r\n", "\n"), ProcessOutputTypes.SYSTEM, this) })
+        val followed = FollowedJob(session, params, { text -> decoder.escapeText(text.replace("\r\n", "\n"), ProcessOutputTypes.STDOUT, this) })
         job = followed
         followed.start().finished.whenComplete { finished, e ->
             val built = System.nanoTime()
