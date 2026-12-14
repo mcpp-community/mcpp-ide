@@ -677,19 +677,25 @@ test("the package job guards the published artefact against local leakage", () =
 
 test("a release verifies separate Open VSX and JetBrains uploads", () => {
   const workflow = readFileSync(path.join(workflows, "release.yml"), "utf8");
-  assert.match(workflow, /npx ovsx publish "\$GITHUB_WORKSPACE\/\$vsix" --pat "\$OPENVSX_TOKEN"/);
   assert.doesNotMatch(workflow, /npx vsce publish/);
-  // Open VSX is a required destination: a missing token fails the release.
-  assert.match(workflow, /OPENVSX_TOKEN: \$\{\{ secrets\.OPENVSX_TOKEN \}\}/);
-  assert.match(workflow, /if \[ -z "\$\{OPENVSX_TOKEN:-\}" \]; then[\s\S]*?exit 1/);
+  // The registries are reusable workflows, each run alone for a release that exists.
   assert.match(workflow, /openvsx:\s*\n\s+needs: \[plan, release\]\s*\n\s+if: contains\(needs\.plan\.outputs\.components, 'vscode'\)/);
-  assert.match(workflow, /gh release download "\$GITHUB_REF_NAME" -p 'mcpp-vscode-\*\.vsix' -p SHA256SUMS/);
+  assert.match(workflow, /uses: \.\/\.github\/workflows\/publish-openvsx\.yml/);
   assert.match(workflow, /jetbrains:\s*\n\s+needs: \[plan, release\]\s*\n\s+if: contains\(needs\.plan\.outputs\.components, 'clion'\)/);
   assert.match(workflow, /uses: \.\/\.github\/workflows\/publish-jetbrains\.yml/);
   // The registry tokens are secrets of the release environment, which the publishing jobs name; the caller
   // passes none (docs/branch-protection.md).
-  assert.match(workflow, /openvsx:[\s\S]*?environment: release/);
-  assert.doesNotMatch(workflow, /secrets\.JETBRAINS_TOKEN/);
+  assert.doesNotMatch(workflow, /secrets\.(JETBRAINS|OPENVSX)_TOKEN/);
+  const openvsx = readFileSync(path.join(workflows, "publish-openvsx.yml"), "utf8");
+  assert.match(openvsx, /npx ovsx publish "\$GITHUB_WORKSPACE\/\$vsix" --pat "\$OPENVSX_TOKEN"/);
+  assert.doesNotMatch(openvsx, /npx vsce publish/);
+  assert.match(openvsx, /environment: release/);
+  // Open VSX is a required destination: a missing token fails the release.
+  assert.match(openvsx, /OPENVSX_TOKEN: \$\{\{ secrets\.OPENVSX_TOKEN \}\}/);
+  assert.match(openvsx, /if \[ -z "\$\{OPENVSX_TOKEN:-\}" \]; then[\s\S]*?exit 1/);
+  assert.match(openvsx, /gh release download "\$TAG" -p 'mcpp-vscode-\*\.vsix' -p SHA256SUMS/);
+  assert.match(openvsx, /sha256sum -c --ignore-missing SHA256SUMS/);
+  assert.match(openvsx, /workflow_dispatch:[\s\S]*?workflow_call:/);
   const jetbrains = readFileSync(path.join(workflows, "publish-jetbrains.yml"), "utf8");
   assert.match(jetbrains, /environment: release/);
   assert.match(jetbrains, /JETBRAINS_TOKEN: \$\{\{ secrets\.JETBRAINS_TOKEN \}\}/);
@@ -699,6 +705,25 @@ test("a release verifies separate Open VSX and JetBrains uploads", () => {
   assert.match(jetbrains, /--output published\/jetbrains-receipt\.json/);
   const manifest = JSON.parse(readFileSync(path.join(root, "package.json"), "utf8")) as PackageManifest;
   assert.ok(manifest.devDependencies?.ovsx, "ovsx must be a devDependency the release resolves offline");
+});
+
+test("a release from the web names the component, waits for the owner and creates the tag", () => {
+  const workflow = readFileSync(path.join(workflows, "release-from-web.yml"), "utf8");
+  assert.match(workflow, /options: \[series, vscode, clion, nvim\]/);
+  assert.match(workflow, /release-plan\.sh "\$COMPONENT"/);
+  assert.match(workflow, /github\.ref != 'refs\/heads\/main'/);
+  // The tag is created by the owner's token, a secret of the release environment the job names.
+  assert.match(workflow, /tag:[\s\S]*?environment: release/);
+  assert.match(workflow, /RELEASE_TAG_TOKEN: \$\{\{ secrets\.RELEASE_TAG_TOKEN \}\}/);
+  // release.yml starts from a tag only: a dispatch of it would take a branch name for a tag.
+  assert.doesNotMatch(readFileSync(path.join(workflows, "release.yml"), "utf8"), /workflow_dispatch/);
+});
+
+test("the ci gate passes only the jobs that succeeded or were skipped", () => {
+  const workflow = readFileSync(path.join(workflows, "ci.yml"), "utf8");
+  // A job no runner took is `abandoned`, a word a list of bad results does not name (#24).
+  assert.match(workflow, /all\(\.\[\]; \. == "success" or \. == "skipped"\)/);
+  assert.match(workflow, /merge_group:/);
 });
 
 test("CI runs the gates, the package checks, the drift check and every e2e variant", () => {

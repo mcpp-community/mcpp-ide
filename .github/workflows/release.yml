@@ -17,9 +17,13 @@ name: Release
 #   nvim-vX.Y.Z         the Neovim plugin: the tag's source archive (xim's mcpp-ide-nvim)
 #
 # The tag's version must be the component's own, and every component one series.
+#
+# A release starts with its tag. The package owner pushes it, or a maintainer asks for it from the web
+# (release-from-web.yml, which the owner approves and which creates the tag); this workflow then does the
+# rest. The registries are published by publish-openvsx.yml and publish-jetbrains.yml, each of which can
+# be run alone for a release that exists (a registry that refused it).
 
 on:
-  workflow_dispatch:
   push:
     tags: ['v*', 'vscode-v*', 'clion-v*', 'nvim-v*']
 
@@ -97,38 +101,9 @@ jobs:
   openvsx:
     needs: [plan, release]
     if: contains(needs.plan.outputs.components, 'vscode')
-    runs-on: ubuntu-24.04
-    # The registry tokens are secrets of this environment alone: a job that names it waits for the package
-    # owner's approval, and only a release tag or main can name it (docs/branch-protection.md).
-    environment: release
-    env:
-      VERSION: ${{ needs.plan.outputs.version }}
-    steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
-        with:
-          node-version: 22
-      - name: Download and verify the published VSIX
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          gh release download "$GITHUB_REF_NAME" -p 'mcpp-vscode-*.vsix' -p SHA256SUMS -D published
-          (cd published && sha256sum -c --ignore-missing SHA256SUMS)
-      - name: Publish to Open VSX
-        env:
-          OPENVSX_TOKEN: ${{ secrets.OPENVSX_TOKEN }}
-        run: |
-          set -euo pipefail
-          if [ -z "${OPENVSX_TOKEN:-}" ]; then
-            echo "OPENVSX_TOKEN is not set: Open VSX is a required destination of a release."
-            echo "Create a token with the publish scope at open-vsx.org (Settings, Access Tokens) and add it"
-            echo "as the OPENVSX_TOKEN secret of the release environment (Settings, Environments, release)."
-            exit 1
-          fi
-          (cd mide-plugins/vscode && npm ci --ignore-scripts)
-          vsix="$(ls published/mcpp-vscode-*.vsix)"
-          (cd mide-plugins/vscode && npx ovsx publish "$GITHUB_WORKSPACE/$vsix" --pat "$OPENVSX_TOKEN")
+    uses: ./.github/workflows/publish-openvsx.yml
+    with:
+      tag: ${{ github.ref_name }}
 
   jetbrains:
     needs: [plan, release]

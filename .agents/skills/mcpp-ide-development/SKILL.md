@@ -68,9 +68,12 @@ The rules are in AGENTS.md §4 and [release-plan.sh](../../../.github/scripts/re
 2. On `release/<version>`, bump the version statements (all six for a series, only the plugin's
    own for a patch) and add the CHANGELOG.md section under its series, listing each component's
    version. Then run `bash .github/scripts/release-plan.sh <tag>`.
-3. Open a pull request titled `X.Y.Z: <sentence>` and merge it after `ci` passes.
-4. Tag the merge commit and push the tag. `release.yml` runs CI, publishes the GitHub release with
-   `SHA256SUMS`, then submits the same VSIX to Open VSX and the same ZIP to JetBrains Marketplace.
+3. Open a pull request titled `X.Y.Z: <sentence>` and merge it through the queue after `ci` passes.
+4. Tag the merge commit and push the tag, or, from the web, run **Release from the web** on `main`
+   with the component (the package owner approves the `release` environment; the workflow creates the
+   tag). `release.yml` runs CI, publishes the GitHub release with `SHA256SUMS`, then submits the same
+   VSIX to Open VSX and the same ZIP to JetBrains Marketplace. **Publish Open VSX** and **Publish
+   JetBrains** run alone for a release that exists.
    The Visual Studio Marketplace upload is manual. The secrets are `OPENVSX_TOKEN` and
    `JETBRAINS_TOKEN`, held by the `release` environment; each publishing job waits for the package
    owner's approval in the run. Marketplace availability follows JetBrains review.

@@ -1,0 +1,62 @@
+name: Publish Open VSX
+
+# The VSIX of a published release to Open VSX. release.yml calls it after the release exists; run alone
+# (Actions, Publish Open VSX, Run workflow, on `main`) it submits the release's file again, for a registry
+# that refused it. The file is the published one, verified against the release's SHA256SUMS.
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Published GitHub release tag, vX.Y.0 or vscode-vX.Y.Z
+        required: true
+  workflow_call:
+    inputs:
+      tag:
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-openvsx-${{ inputs.tag }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    # OPENVSX_TOKEN is a secret of this environment, not of the repository, so a caller cannot pass it
+    # and this job waits for the package owner's approval (docs/branch-protection.md).
+    environment: release
+    env:
+      TAG: ${{ inputs.tag }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Download and verify the published VSIX
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          [[ "$TAG" =~ ^(vscode-)?v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Expected vX.Y.0 or vscode-vX.Y.Z"; exit 1; }
+          test "$(gh release view "$TAG" --json isDraft --jq .isDraft)" = false
+          gh release download "$TAG" -p 'mcpp-vscode-*.vsix' -p SHA256SUMS -D published
+          (cd published && sha256sum -c --ignore-missing SHA256SUMS)
+      - name: Publish to Open VSX
+        env:
+          OPENVSX_TOKEN: ${{ secrets.OPENVSX_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ -z "${OPENVSX_TOKEN:-}" ]; then
+            echo "OPENVSX_TOKEN is not set: Open VSX is a required destination of a release."
+            echo "Create a token with the publish scope at open-vsx.org (Settings, Access Tokens) and add it"
+            echo "as the OPENVSX_TOKEN secret of the release environment (Settings, Environments, release)."
+            exit 1
+          fi
+          (cd mide-plugins/vscode && npm ci --ignore-scripts)
+          vsix="$(ls published/mcpp-vscode-*.vsix)"
+          (cd mide-plugins/vscode && npx ovsx publish "$GITHUB_WORKSPACE/$vsix" --pat "$OPENVSX_TOKEN")

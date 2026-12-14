@@ -31,6 +31,7 @@ check "the owners of paths and the rulesets are documentation" pull_request docs
 check "a skill is documentation" pull_request docs=true backend=false full=false -- .agents/skills/mcpp-ide-development/SKILL.md AGENTS.md
 check "a workflow reaches everything" pull_request full=true backend=true -- .github/workflows/ci.yml
 check "a path of no component reaches everything" pull_request full=true -- newdir/x
+check "a merge group reaches everything" merge_group full=true backend=true clion=true -- docs/x.md
 check "a push reaches everything" push full=true backend=true -- docs/x.md
 check "a release branch reaches everything" pull_request_release full=true -- docs/x.md
 list=$(mktemp); echo docs/x.md > "$list"
