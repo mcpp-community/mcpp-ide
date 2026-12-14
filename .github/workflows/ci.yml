@@ -4,6 +4,9 @@ on:
   push:
     branches: [main]
   pull_request:
+  # The merge queue's run: the pull request merged onto main's head, every component (changes.sh reaches
+  # all of them for any event but a pull request). A pull request's own run is the partial one.
+  merge_group:
   workflow_dispatch:
     inputs:
       native:

@@ -8,7 +8,10 @@
 #   vX.Y.0              a series release: every component, each at X.Y.0 (a change of the backend)
 #   <plugin>-vX.Y.Z     one editor plugin's patch: vscode, clion or nvim, at X.Y.Z
 #
-# Prints `components=...`, `version=...` and `title=...` for $GITHUB_OUTPUT. Without a tag it only
+# The argument is a tag, or the name of what a tag would name -- `series`, `vscode`, `clion`, `nvim` --
+# whose tag is read from the version statements (the web form of release.yml states only the component).
+#
+# Prints `tag=...`, `components=...`, `version=...` and `title=...` for $GITHUB_OUTPUT. Without a tag it only
 # checks that every component states one series, the backend's two statements agree and the backend
 # is its series' X.Y.0 (CI).
 set -euo pipefail
@@ -37,6 +40,10 @@ for c in vscode clion nvim; do
 done
 
 tag="${1:-}"
+case "$tag" in
+    series) tag="v$the_series.0" ;;
+    vscode|clion|nvim) tag="$tag-v${version[$tag]}" ;;
+esac
 if [ -z "$tag" ]; then
     echo "one series $the_series: backend ${version[backend]}, vscode ${version[vscode]}, clion ${version[clion]}, nvim ${version[nvim]}"
     exit 0
@@ -46,6 +53,7 @@ if [[ "$tag" =~ ^v([0-9]+\.[0-9]+\.0)$ ]]; then
     for c in backend vscode clion nvim; do
         [ "${version[$c]}" = "$v" ] || fail "the series release $tag needs every component at $v; $c is ${version[$c]}"
     done
+    echo "tag=$tag"
     echo "components=backend vscode clion nvim"
     echo "version=$v"
     echo "title=mcpp-ide $v"
@@ -71,6 +79,7 @@ elif [[ "$tag" =~ ^(vscode|clion|nvim)-v([0-9]+\.[0-9]+\.[0-9]+)$ ]]; then
         done < <(git -C "$root" diff --name-only "v$the_series.0" HEAD)
     fi
     declare -A names=([vscode]=mcpp-vscode [clion]=mcpp-clion [nvim]=mcpp-nvim)
+    echo "tag=$tag"
     echo "components=$c"
     echo "version=$v"
     echo "title=${names[$c]} $v"

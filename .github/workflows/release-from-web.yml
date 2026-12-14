@@ -1,0 +1,97 @@
+name: Release from the web
+
+# Starts a release without a command line: Actions, Release from the web, Run workflow, on `main`, naming
+# the component. The tag is read from the version statements of `main` (release-plan.sh), so a release
+# begins as the pull request that bumps them. This workflow checks that the release can be made, waits for
+# the package owner's approval of the `release` environment, and creates the tag; the tag starts release.yml,
+# which runs CI on the commit, publishes the GitHub release and the registries as for any tag.
+#
+# The tag is created with RELEASE_TAG_TOKEN, a secret of the `release` environment: a token of the package
+# owner, who alone may create these tags (docs/branch-protection.md). A tag pushed by the workflow's own
+# token would neither pass the tag ruleset nor start release.yml.
+
+on:
+  workflow_dispatch:
+    inputs:
+      component:
+        description: What to release, at the version `main` states (series = every component, vX.Y.0)
+        type: choice
+        required: true
+        options: [series, vscode, clion, nvim]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-from-web
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      checks: read
+    outputs:
+      tag: ${{ steps.plan.outputs.tag }}
+      title: ${{ steps.plan.outputs.title }}
+    steps:
+      - name: Only main is released
+        if: github.ref != 'refs/heads/main'
+        run: |
+          echo "::error::a release is made from main; this run is on $GITHUB_REF_NAME"
+          exit 1
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0   # a plugin's patch is checked against its series' tag
+      - id: plan
+        shell: bash   # -eo pipefail: a refused release fails the step through tee
+        env:
+          COMPONENT: ${{ inputs.component }}
+        run: bash .github/scripts/release-plan.sh "$COMPONENT" | tee -a "$GITHUB_OUTPUT"
+      - name: The tag is new
+        env:
+          TAG: ${{ steps.plan.outputs.tag }}
+        run: |
+          if git rev-parse -q --verify "refs/tags/$TAG" > /dev/null; then
+            echo "::error::$TAG exists. A release of this component begins as a pull request that bumps its version."
+            echo "::error::A registry that refused an existing release is published again by Publish Open VSX or Publish JetBrains."
+            exit 1
+          fi
+      - name: CI passed on this commit of main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          result=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/check-runs?check_name=ci" \
+                     --jq '[.check_runs[] | select(.app.slug == "github-actions")] | sort_by(.started_at) | last | .conclusion // "none"')
+          echo "ci on $GITHUB_SHA: $result"
+          [ "$result" = success ] || { echo "::error::the check ci of $GITHUB_SHA is $result; release.yml would run it again and stop before publishing"; exit 1; }
+
+  tag:
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    # RELEASE_TAG_TOKEN is a secret of this environment, so this job waits for the package owner's approval.
+    environment: release
+    env:
+      TAG: ${{ needs.plan.outputs.tag }}
+      TITLE: ${{ needs.plan.outputs.title }}
+    steps:
+      - name: Create the tag
+        env:
+          RELEASE_TAG_TOKEN: ${{ secrets.RELEASE_TAG_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ -z "${RELEASE_TAG_TOKEN:-}" ]; then
+            echo "RELEASE_TAG_TOKEN is not set. Create a fine-grained token of the package owner for this"
+            echo "repository alone, with Contents: read and write, and add it as a secret of the release"
+            echo "environment (docs/branch-protection.md, The registry tokens)."
+            exit 1
+          fi
+          GH_TOKEN="$RELEASE_TAG_TOKEN" gh api "repos/$GITHUB_REPOSITORY/git/refs" \
+            -f ref="refs/tags/$TAG" -f sha="$GITHUB_SHA" --jq .ref
+          {
+            echo "### $TITLE"
+            echo "Tag \`$TAG\` created at \`$GITHUB_SHA\`. [Release run](https://github.com/$GITHUB_REPOSITORY/actions/workflows/release.yml)"
+          } >> "$GITHUB_STEP_SUMMARY"

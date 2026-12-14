@@ -19,7 +19,15 @@ A change is a pull request against `main`. It merges when all of these hold:
   ([ci.yml](../.github/workflows/ci.yml)).
 - A code owner of the changed paths has approved it. An author does not approve their own pull request.
 - Every review conversation is resolved.
-- It is squash-merged: one commit per pull request, titled by the pull request's title.
+- It goes through the merge queue, which squash-merges it: one commit per pull request, titled by the
+  pull request's title.
+
+The check `ci` of a pull request is the partial one: it runs the components the change reaches. The merge
+queue closes that gap. It builds the pull request merged onto the head of `main` and runs `ci` on it
+(`merge_group` in [ci.yml](../.github/workflows/ci.yml)), where every component runs, as on a push; the
+pull request merges only when that run passes. A pull request that breaks a component it did not reach,
+or that conflicts in effect with one merged after it was opened, leaves the queue and `main` stays green.
+Only the bypass below merges around the queue.
 
 A push after an approval dismisses the approval. `main` takes no direct push, no force push and no
 deletion; its history is linear, and the commit GitHub makes for a squash merge is signed.
@@ -46,25 +54,44 @@ A maintainer has the Write role: branches and pull requests inside the repositor
 Maintain and Admin roles are the package owner's. A tag starts a release, which holds the registry
 tokens, so the tags and the `release/*` branches are the package owner's alone:
 
-- the five tag patterns can be created, moved and deleted only by the package owner;
+- the five tag patterns can be created, moved and deleted only by the package owner; a maintainer asks
+  for a tag from the web instead (below);
 - `release/*` can be created, pushed to and deleted only by the package owner, who prepares a
   release there and merges it to `main` by a pull request.
 
-A plugin's maintainer who should cut that plugin's patch release is added to the bypass list of
-`release-tags-protect` for its own pattern, in a pull request that changes the file.
+A plugin's maintainer who should cut that plugin's patch release does it from the web, with no change
+of these rules:
+
+1. A pull request bumps the plugin's version statements and the CHANGELOG, and merges through the queue.
+2. Actions, **Release from the web**, Run workflow on `main`, names the component: `series` (every
+   component, `vX.Y.0`), `vscode`, `clion` or `nvim`. The workflow reads the tag from the version
+   statements, refuses a tag that exists, a commit of `main` whose `ci` has not passed, and a patch after
+   a change of the backend ([release-plan.sh](../.github/scripts/release-plan.sh)).
+3. The job that creates the tag waits for the package owner's approval of the `release` environment.
+   It creates the tag with `RELEASE_TAG_TOKEN`; the tag starts [release.yml](../.github/workflows/release.yml),
+   which runs CI on the commit and publishes as for any tag.
+
+A registry that refused a release that exists is published again with **Publish Open VSX** or
+**Publish JetBrains** (Run workflow on `main`, naming the release's tag): the same jobs `release.yml`
+calls, over the published file and its `SHA256SUMS`.
 
 ## The registry tokens
 
-`OPENVSX_TOKEN` and `JETBRAINS_TOKEN` are secrets of the `release` environment, not of the repository,
-so no workflow reads them without naming that environment. The environment holds:
+`OPENVSX_TOKEN`, `JETBRAINS_TOKEN` and `RELEASE_TAG_TOKEN` are secrets of the `release` environment, not
+of the repository, so no workflow reads them without naming that environment. `RELEASE_TAG_TOKEN` is a
+fine-grained token of the package owner for this repository alone, with Contents read and write: the
+owner's identity is what the tag ruleset lets create these tags, and a token the workflow's own identity
+holds would not pass it. The environment holds:
 
-- one required reviewer, the package owner: the publishing jobs (`openvsx`, and `publish` of
+- one required reviewer, the package owner: the jobs that name it (`tag` of
+  [release-from-web.yml](../.github/workflows/release-from-web.yml), and `publish` of
+  [publish-openvsx.yml](../.github/workflows/publish-openvsx.yml) and
   [publish-jetbrains.yml](../.github/workflows/publish-jetbrains.yml)) wait in the run until the owner
   approves it;
 - deployment refs the owner chose: the tags `v*`, `vscode-v*`, `clion-v*`, `nvim-v*` and `zed-v*`, and
   `main`, for a manual publish. A workflow on any other branch of the repository cannot name it.
 
-A change to either workflow is in `.github/`, which is the package owner's, so a maintainer's pull
+A change to any of these workflows is in `.github/`, which is the package owner's, so a maintainer's pull
 request cannot reach the tokens through a workflow change. The environment is settings of the
 repository, not a file; to rebuild it:
 
@@ -81,6 +108,7 @@ echo '{"name":"main","type":"branch"}' |
   gh api repos/$repo/environments/release/deployment-branch-policies --method POST --input -
 gh secret set OPENVSX_TOKEN --env release
 gh secret set JETBRAINS_TOKEN --env release
+gh secret set RELEASE_TAG_TOKEN --env release
 ```
 
 ## Bypass
