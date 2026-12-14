@@ -790,6 +790,9 @@ jobs:
         run: |
           set -euo pipefail
           echo "$RESULTS"
-          if echo "$RESULTS" | grep -Eq '"(failure|cancelled)"'; then
-            echo "::error::a job this change reaches failed or was cancelled"; exit 1
+          # A job's result is `success` or `skipped` for one that held or was not reached. Any other word
+          # fails the check: `failure`, `cancelled`, and `abandoned`, which a job gets when no runner
+          # took it (macOS capacity, 2026-12-14, #24). Naming the bad words let `abandoned` pass.
+          if echo "$RESULTS" | jq -e 'all(.[]; . == "success" or . == "skipped")' > /dev/null; then :; else
+            echo "::error::a job this change reaches did not succeed (failed, was cancelled or abandoned)"; exit 1
           fi
