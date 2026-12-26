@@ -4,6 +4,12 @@ The changelog is kept by series (`X.Y`); each section lists its components' rele
 
 ## 1.6
 
+### Unreleased
+
+- **CLion** (#30). Trusted projects can load a compilation database for native inspections.
+  The plugin preserves root databases, follows the build record when there is no root export,
+  and refreshes the file after a successful build or test.
+
 ### mcpp-clion 1.6.1
 
 - **CLion** (#23). The Run console renders ANSI colours in build messages instead of displaying

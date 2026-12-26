@@ -32,6 +32,22 @@ settings unchanged. Entering a setting's default removes its stored override.
 The graph view reports a failed build-database query as an error. Correct the reported problem
 and reopen the graph to retry. An unavailable JCEF browser displays an explanation in the tool window.
 
+## Native C++ inspections
+
+Open the directory containing `mcpp.toml` as a trusted project. With CLion's Compilation Database
+plugin enabled, **Load compilation database** offers native inspections the flags from
+`compile_commands.json`. A file at the project root takes precedence. Otherwise the plugin uses
+the path inside the project reported by the last successful build. Run an mcpp build in CLion
+if there is no database yet.
+
+Loading the database makes CLion model the project. To keep mcppls completions and module
+navigation, enable **Settings | Tools | mcppls | Also for projects CLion models** and reopen
+the source files. To keep the current engine selection, dismiss the offer.
+
+Successful builds and tests in this project refresh the database in CLion's virtual file system.
+CLion controls reloading. The plugin leaves existing workspaces linked and never writes or deletes
+a database. To change the linked profile, use CLion's compilation database controls.
+
 ## Debug launches
 
 The run configuration's Profile field accepts `dev`, `release` and custom

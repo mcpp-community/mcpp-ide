@@ -1,6 +1,4 @@
-// When an mcpp project opens: the session starts; the language service is reported when it is not
-// what mcpp projects need; and a compile_commands.json an earlier mcpp left at the root, which would
-// let CLion's compilation-database support take the project over from mcppls, is pointed out.
+// When an mcpp project opens, start its session and report language service problems.
 package io.github.mcppcommunity.mcppclion
 
 import com.intellij.notification.NotificationAction
@@ -28,14 +26,6 @@ class McppStartup : ProjectActivity {
                 }
                 n.notify(project)
             }
-        }
-        val stale = File(base, "compile_commands.json")
-        if (stale.isFile) {
-            NotificationGroupManager.getInstance().getNotificationGroup("mcpp").createNotification("mcpp",
-                session.t("compile_commands.json at the project root was written by an earlier mcpp. CLion may open the project as a compilation database instead of leaving its C++ to mcppls; mcpp now keeps the database under target/."),
-                NotificationType.WARNING)
-                .addAction(NotificationAction.createSimpleExpiring(session.t("Remove it")) { stale.delete() })
-                .notify(project)
         }
     }
 }

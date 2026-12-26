@@ -46,6 +46,7 @@ dependencies {
     intellijPlatform {
         create(providers.gradleProperty("platformType").get(), providers.gradleProperty("platformVersion").get())
         bundledPlugin("com.intellij.clion")
+        bundledPlugin("com.intellij.clion-compdb")
         // CLion's debugger (CidrLocalDebugProcess, the GDB and LLDB drivers).
         bundledPlugin("com.intellij.nativeDebug")
         // The panels' browser and the test tree: a plugin and a module of their own since 2026.1.

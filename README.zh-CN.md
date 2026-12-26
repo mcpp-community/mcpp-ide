@@ -64,6 +64,9 @@ flowchart TB
 | **C++（mcppls）** | [随扩展安装](https://marketplace.visualstudio.com/items?itemName=sunrisepeak.mcpp-language-server) | [mcppls 插件](https://plugins.jetbrains.com/plugin/35609) | `xlings install mcppls-nvim` |
 | **指南** | [mcpp-vscode](mide-plugins/vscode/README.zh-CN.md) | [mcpp-clion](mide-plugins/clion/README.md) | [mcpp-nvim](mide-plugins/nvim/README.md) |
 
+在受信任的 CLion 项目中，选择**加载编译数据库**即可让原生检查使用项目的编译命令。
+有关此操作对模块跳转的影响，请参阅 [CLion 与 mcppls](mide-plugins/clion/README.md#native-c-inspections)。
+
 mcpp.toml 与 build.mcpp 在所有编辑器中都有补全、悬停、跳转与诊断。VS Code 与 CLion 的包自带后端，覆盖
 Linux x64/arm64、macOS arm64 与 Windows x64；离线时从[发布页](https://github.com/mcpp-community/mcpp-ide/releases)安装 `.vsix` 或 `.zip`。Agent 与其他
 客户端使用 `xlings install mcpp-ide`，然后运行 `mcpp-ide serve`。安装后用 `mcpp-ide self-check` 验证；版本见

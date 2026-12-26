@@ -1,0 +1,6 @@
+<!-- Only loaded when CLion's native Compilation Database plugin is enabled. -->
+<idea-plugin>
+    <extensions defaultExtensionNs="com.intellij">
+        <postStartupActivity implementation="io.github.mcppcommunity.mcppclion.CompilationDatabaseStartup"/>
+    </extensions>
+</idea-plugin>

@@ -27,6 +27,7 @@
          2026.1 and a plugin of its own from 2026.2 on (intellij.testRunner.plugin); optional, so the
          classes are found either way. -->
     <depends optional="true" config-file="mcpp-jcef.xml">com.intellij.modules.jcef</depends>
+    <depends optional="true" config-file="mcpp-compdb.xml">com.intellij.clion-compdb</depends>
     <depends optional="true" config-file="mcpp-testrunner.xml">intellij.testRunner.plugin</depends>
 
     <xi:include href="/META-INF/mcpp-actions.xml" xpointer="xpointer(/idea-plugin/*)"/>

@@ -167,6 +167,7 @@
           "toolchain": { "type": "string" },
           "target": {},
           "lastBuild": { "type": "object" },
+          "compileDatabase": { "type": ["string", "null"], "description": "Path from the last build record, null when the record names no database. Absent without a build record." },
           "artifacts": { "type": "array" },
           "platform": { "$ref": "#/$defs/platform" },
           "platformText": { "type": "string" },

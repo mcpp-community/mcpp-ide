@@ -65,6 +65,10 @@ flowchart TB
 | **C++ (mcppls)** | [installed with it](https://marketplace.visualstudio.com/items?itemName=sunrisepeak.mcpp-language-server) | [mcppls plugin](https://plugins.jetbrains.com/plugin/35609) | `xlings install mcppls-nvim` |
 | **Guide** | [mcpp-vscode](mide-plugins/vscode/README.md) | [mcpp-clion](mide-plugins/clion/README.md) | [mcpp-nvim](mide-plugins/nvim/README.md) |
 
+In a trusted CLion project, **Load compilation database** lets native inspections use
+the project's compile commands. See [CLion and mcppls](mide-plugins/clion/README.md#native-c-inspections)
+for the effect on module navigation.
+
 mcpp.toml and build.mcpp get completion, hover, jumps and diagnostics in every editor. The VS Code and
 CLion packages carry the backend for Linux x64/arm64, macOS arm64 and Windows x64; offline, install the
 `.vsix` or `.zip` from [Releases](https://github.com/mcpp-community/mcpp-ide/releases). Agents and other clients use `xlings install mcpp-ide`, then
